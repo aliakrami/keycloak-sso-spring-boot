@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: keycloak-sso-spring-boot
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak JWKS endpoint — used to validate JWT signatures
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/${KEYCLOAK_REALM:demo-realm}/protocol/openid-connect/certs
+          # Issuer must match the 'iss' claim inside the JWT
+          issuer-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/${KEYCLOAK_REALM:demo-realm}
+
+app:
+  keycloak:
+    url: ${KEYCLOAK_URL:http://localhost:8180}
+    realm: ${KEYCLOAK_REALM:demo-realm}
+    client-id: ${KEYCLOAK_CLIENT_ID:demo-client}
+    # Used for token introspection endpoint display in TokenInfoController
+    token-introspect-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/${KEYCLOAK_REALM:demo-realm}/protocol/openid-connect/token/introspect
+
+  # Role names as defined in the Keycloak realm
+  roles:
+    admin: ROLE_admin
+    manager: ROLE_manager
+    user: ROLE_user
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    ir.aliakrami: DEBUG
+    org.springframework.security: DEBUG
